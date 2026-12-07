@@ -7,28 +7,138 @@ interface AuthModalProps {
   initialMode: 'login' | 'register';
   onClose: () => void;
   onSuccessLogin: () => void;
+  hideCloseButton?: boolean;
 }
 
-export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, initialMode, onClose, onSuccessLogin }) => {
+export const AuthModal: React.FC<AuthModalProps> = ({
+  isOpen,
+  initialMode,
+  onClose,
+  onSuccessLogin,
+  hideCloseButton = false,
+}) => {
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [partnerInvite, setPartnerInvite] = useState(true);
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   // Keep state in sync if initialMode changes
   React.useEffect(() => {
     setMode(initialMode);
     setSubmitted(false);
+    setLoading(false);
+    setErrorMessage('');
   }, [initialMode, isOpen]);
+
+  // Redirect automatically shortly after a successful login/register
+  React.useEffect(() => {
+    if (!submitted) return;
+
+    const timer = setTimeout(() => {
+      onClose();
+      onSuccessLogin();
+    }, 900);
+
+    return () => clearTimeout(timer);
+  }, [submitted]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !password) return;
+  const authenticate = async (loginEmail: string, loginPassword: string) => {
+    const response = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+    });
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => null);
+      setErrorMessage(
+        data?.error || 'Correo o contraseña incorrectos. Verifica tus datos e intenta nuevamente.'
+      );
+      return false;
+    }
+
     setSubmitted(true);
+    return true;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage('');
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!cleanEmail || !password) {
+      setErrorMessage('Ingresa tu correo y contraseña.');
+      return;
+    }
+
+    if (mode === 'register' && !name.trim()) {
+      setErrorMessage('Ingresa tu nombre para crear la cuenta.');
+      return;
+    }
+
+    if (mode === 'register' && password.length < 8) {
+      setErrorMessage('La contraseña debe tener al menos 8 caracteres.');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      if (mode === 'register') {
+        const response = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name.trim(),
+            email: cleanEmail,
+            password,
+          }),
+        });
+
+        if (!response.ok) {
+          const data = await response.json().catch(() => null);
+          setErrorMessage(data?.error || 'No se pudo crear la cuenta. Intenta nuevamente.');
+          return;
+        }
+
+        setSubmitted(true);
+        return;
+      }
+
+      await authenticate(cleanEmail, password);
+    } catch (error) {
+      console.error('Error de autenticación:', error);
+      setErrorMessage('No pudimos conectar con el servidor. Intenta nuevamente.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    const demoEmail = 'ana@nidomdwallet.com';
+    const demoPassword = 'Nido1234!';
+
+    setMode('login');
+    setEmail(demoEmail);
+    setPassword(demoPassword);
+    setErrorMessage('');
+    setLoading(true);
+
+    try {
+      await authenticate(demoEmail, demoPassword);
+    } catch (error) {
+      console.error('Error al iniciar con el usuario de prueba:', error);
+      setErrorMessage('No pudimos conectar con el servidor. Intenta nuevamente.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -44,19 +154,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, initialMode, onClo
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="relative w-full max-w-md rounded-3xl bg-[#141129] border border-purple-500/30 p-6 sm:p-8 shadow-2xl z-10 text-white overflow-hidden"
+        className="relative w-full max-w-md max-h-[92vh] overflow-y-auto overflow-x-hidden no-scrollbar rounded-3xl bg-[#141129] border border-purple-500/30 p-6 sm:p-8 shadow-2xl z-10 text-white"
       >
         {/* Glow */}
         <div className="absolute top-0 right-0 w-48 h-48 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
 
         {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-          aria-label="Cerrar"
-        >
-          <X className="w-5 h-5" />
-        </button>
+        {!hideCloseButton && (
+          <button
+            onClick={onClose}
+            className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            aria-label="Cerrar"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
 
         {submitted ? (
           <div className="text-center py-8 space-y-4">
@@ -88,7 +200,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, initialMode, onClo
         ) : (
           <div>
             {/* Header */}
-            <div className="flex items-center gap-3 mb-6">
+            <div className="flex items-center gap-3 mb-6 pr-10">
               <div className="w-10 h-10 rounded-xl bg-purple-600/30 border border-purple-500/30 flex items-center justify-center text-purple-300">
                 <Wallet className="w-5 h-5" />
               </div>
@@ -170,6 +282,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, initialMode, onClo
                 />
               </div>
 
+              {errorMessage && (
+                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs leading-relaxed">
+                  {errorMessage}
+                </div>
+              )}
+
               {mode === 'register' && (
                 <label className="flex items-start gap-2.5 cursor-pointer pt-1">
                   <input
@@ -186,23 +304,32 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, initialMode, onClo
 
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-purple-600/30 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2 mt-2"
+                disabled={loading}
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-purple-600/30 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2 mt-2"
               >
-                <span>{mode === 'register' ? 'Empezar gratis ahora' : 'Acceder a mi cuenta'}</span>
+                <span>
+                  {loading
+                    ? 'Procesando...'
+                    : mode === 'register'
+                      ? 'Empezar gratis ahora'
+                      : 'Acceder a mi cuenta'}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
-              {/* Instant Demo Access Button */}
+              {/* Test user access */}
               <button
                 type="button"
-                onClick={() => {
-                  onClose();
-                  onSuccessLogin();
-                }}
-                className="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-purple-500/20 text-purple-300 hover:text-white font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                onClick={handleDemoLogin}
+                disabled={loading}
+                className="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-60 disabled:cursor-not-allowed border border-purple-500/20 text-purple-300 hover:text-white font-semibold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
-                <span>⚡ O probar directamente como Sofía & Mateo (Demo)</span>
+                <span>⚡ Entrar con el usuario de prueba (Demo)</span>
               </button>
+
+              <p className="text-center text-[10px] text-slate-500">
+                ana@nidomdwallet.com · Nido1234!
+              </p>
             </form>
 
             <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">

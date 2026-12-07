@@ -1,16 +1,30 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { ServiceWorkerRegister } from '../components/ServiceWorkerRegister';
 import '../global.css';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#0b0a15',
+};
 
 export const metadata: Metadata = {
   title: 'Mis Gastos — Finanzas Personales y en Pareja',
   description: 'Landing page dinámica con mockups interactivos de celulares, control de gastos en pareja y conversión de monedas en tiempo real.',
   manifest: '/manifest.json',
   icons: {
-    icon: '/icon.svg',
-    apple: '/icon.svg',
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' },
+      { url: '/icons/icon-512.png', type: 'image/png', sizes: '512x512' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [
+      { url: '/icons/apple-touch-icon.png', type: 'image/png', sizes: '180x180' },
+    ],
   },
   other: {
-    'theme-color': '#0b0a15',
     'mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-status-bar-style': 'black-translucent',
@@ -35,6 +49,7 @@ export default function RootLayout({
       </head>
       <body className="bg-[#0b0a15] text-slate-100 antialiased selection:bg-purple-600 selection:text-white overflow-x-hidden font-sans min-h-screen">
         {children}
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

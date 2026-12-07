@@ -42,29 +42,31 @@ export const CoupleVsSoloSection: React.FC<CoupleVsSoloSectionProps> = ({ onStar
 
         {/* Interactive Mode Toggle */}
         <div className="flex justify-center mb-12">
-          <div className="inline-flex p-1.5 rounded-2xl bg-[#141129] border border-purple-500/25 shadow-xl">
+          <div className="flex w-full max-w-md flex-col p-1.5 rounded-2xl bg-[#141129] border border-purple-500/25 shadow-xl sm:w-auto sm:max-w-none sm:flex-row">
             <button
               onClick={() => setActiveMode('pareja')}
-              className={`flex items-center gap-2.5 px-6 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer sm:px-6 ${
                 activeMode === 'pareja'
                   ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-600/30'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
               <Heart className="w-4 h-4 text-pink-300" />
-              <span>Modo Pareja (Compartido)</span>
+              <span className="sm:hidden">Modo Pareja</span>
+              <span className="hidden sm:inline">Modo Pareja (Compartido)</span>
             </button>
 
             <button
               onClick={() => setActiveMode('personal')}
-              className={`flex items-center gap-2.5 px-6 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer sm:px-6 ${
                 activeMode === 'personal'
                   ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-600/30'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
               <User className="w-4 h-4 text-purple-300" />
-              <span>Modo Personal (Individual)</span>
+              <span className="sm:hidden">Modo Personal</span>
+              <span className="hidden sm:inline">Modo Personal (Individual)</span>
             </button>
           </div>
         </div>
@@ -92,7 +94,7 @@ export const CoupleVsSoloSection: React.FC<CoupleVsSoloSectionProps> = ({ onStar
                     </h3>
                   </div>
                   <p className="text-sm text-slate-300 leading-relaxed">
-                    Si uno gana más que el otro, pueden definir porcentajes justos (por ejemplo, 60% y 40%) o mantener la división mitad y mitad. Mis Gastos calcula automáticamente la cuota de cada uno.
+                    Si uno gana más que el otro, pueden definir porcentajes justos según sus ingresos o mantener la división mitad y mitad. Mis Gastos calcula automáticamente la cuota de cada uno.
                   </p>
                 </div>
 
@@ -192,7 +194,7 @@ export const CoupleVsSoloSection: React.FC<CoupleVsSoloSectionProps> = ({ onStar
             <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-[#181335] to-[#120f26] border border-purple-500/30 shadow-2xl relative overflow-hidden">
               <div className="absolute top-0 right-0 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
 
-              <div className="flex items-center justify-between mb-6">
+              <div className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-xl bg-purple-600/30 text-purple-300 flex items-center justify-center border border-purple-400/30">
                     <Calculator className="w-4 h-4" />
@@ -205,14 +207,14 @@ export const CoupleVsSoloSection: React.FC<CoupleVsSoloSectionProps> = ({ onStar
                   </div>
                 </div>
 
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                <span className="self-start whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-300 sm:self-auto">
                   En tiempo real
                 </span>
               </div>
 
               {/* Expense Amount Selector */}
               <div className="mb-6 space-y-2">
-                <label className="text-xs font-semibold text-slate-300 flex justify-between">
+                <label className="flex flex-col gap-1 text-xs font-semibold text-slate-300 sm:flex-row sm:justify-between">
                   <span>Monto del Gasto (Ejemplo: Compra del Súper o Cena):</span>
                   <span className="text-purple-300 font-bold">${expenseTotal} USD</span>
                 </label>
@@ -235,7 +237,7 @@ export const CoupleVsSoloSection: React.FC<CoupleVsSoloSectionProps> = ({ onStar
 
               {/* Slider for Split Ratio */}
               <div className="mb-6 space-y-3">
-                <div className="flex justify-between items-center text-xs">
+                <div className="flex flex-col items-start gap-2 text-xs sm:flex-row sm:items-center sm:justify-between">
                   <span className="font-medium text-slate-300">
                     Proporción: <span className="text-purple-300 font-bold">{partner1Ratio}% Sofía</span> /{' '}
                     <span className="text-indigo-300 font-bold">{partner2Ratio}% Mateo</span>
@@ -246,12 +248,6 @@ export const CoupleVsSoloSection: React.FC<CoupleVsSoloSectionProps> = ({ onStar
                       className="text-[11px] px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-slate-200 transition-colors"
                     >
                       50 / 50
-                    </button>
-                    <button
-                      onClick={() => setPartner1Ratio(60)}
-                      className="text-[11px] px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-slate-200 transition-colors"
-                    >
-                      60 / 40
                     </button>
                   </div>
                 </div>

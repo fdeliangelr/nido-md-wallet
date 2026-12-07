@@ -121,7 +121,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenAuth, onExploreSimulator }) =>
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.5 }}
-            className="absolute top-12 left-4 xl:-left-8 z-20 items-center gap-3 p-3.5 rounded-2xl bg-[#171333]/90 backdrop-blur-xl border border-purple-500/30 shadow-2xl shadow-purple-950/40 animate-float-slow max-w-xs"
+            className="hidden lg:flex absolute top-12 left-4 xl:-left-8 z-20 items-center gap-3 p-3.5 rounded-2xl bg-[#171333]/90 backdrop-blur-xl border border-purple-500/30 shadow-2xl shadow-purple-950/40 animate-float-slow max-w-xs"
           >
             <div className="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center border border-purple-400/30 shrink-0">
               <Sparkles className="w-5 h-5 text-purple-300" />
@@ -137,7 +137,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenAuth, onExploreSimulator }) =>
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.6 }}
-            className="absolute top-24 right-4 xl:-right-6 z-20 items-center gap-3 p-3.5 rounded-2xl bg-[#171333]/90 backdrop-blur-xl border border-indigo-500/30 shadow-2xl shadow-indigo-950/40 animate-float-opposite max-w-xs"
+            className="hidden lg:flex absolute top-24 right-4 xl:-right-6 z-20 items-center gap-3 p-3.5 rounded-2xl bg-[#171333]/90 backdrop-blur-xl border border-indigo-500/30 shadow-2xl shadow-indigo-950/40 animate-float-opposite max-w-xs"
           >
             <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center border border-emerald-400/30 shrink-0">
               <span className="text-base font-black">💱</span>

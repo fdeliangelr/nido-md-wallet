@@ -11,6 +11,7 @@ import { TestimonialsSection } from '../components/TestimonialsSection';
 import { FaqSection } from '../components/FaqSection';
 import { Footer } from '../components/Footer';
 import { AuthModal } from '../components/AuthModal';
+import { isPwaLaunch } from '../lib/pwa';
 
 export default function LandingPage() {
   const [isMounted, setIsMounted] = useState(false);
@@ -18,11 +19,20 @@ export default function LandingPage() {
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('register');
 
   useEffect(() => {
+    if (isPwaLaunch()) {
+      window.location.replace('/auth');
+      return;
+    }
+
     setIsMounted(true);
   }, []);
 
   if (!isMounted) {
-    return null; // Evita el desajuste de hidratación mostrando una pantalla limpia hasta que monte el cliente
+    return (
+      <div className="min-h-screen bg-[#0b0a15] flex items-center justify-center text-slate-400">
+        Cargando...
+      </div>
+    );
   }
 
   const handleOpenAuth = (mode: 'login' | 'register') => {
@@ -39,10 +49,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[#0b0a15] text-slate-100 flex flex-col">
-      <Navbar 
-        onOpenAuth={handleOpenAuth} 
-        onOpenDashboard={() => { window.location.href = '/dashboard'; }} 
-      />
+      <Navbar onOpenAuth={handleOpenAuth} />
       
       <main className="flex-1">
         <Hero 
@@ -59,7 +66,6 @@ export default function LandingPage() {
         <FaqSection />
       </main>
 
-
       <Footer onOpenAuth={handleOpenAuth} />
 
       <AuthModal
@@ -72,5 +78,4 @@ export default function LandingPage() {
       />
     </div>
   );
-  
 }

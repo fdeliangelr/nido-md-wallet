@@ -3,10 +3,9 @@ import { Wallet, Menu, X, ArrowRight } from 'lucide-react';
 
 interface NavbarProps {
   onOpenAuth: (mode: 'login' | 'register') => void;
-  onOpenDashboard: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onOpenDashboard }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -47,12 +46,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onOpenDashboard }) =
 
         {/* Zone 3: Primary Actions */}
         <div className="hidden sm:flex items-center gap-3">
-          <button
-            onClick={onOpenDashboard}
-            className="px-3.5 py-1.5 text-xs font-bold text-purple-200 bg-purple-950/60 hover:bg-purple-900/60 border border-purple-500/30 rounded-xl transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shadow-sm"
-          >
-            <span>📱 Abrir App</span>
-          </button>
           <button
             onClick={() => onOpenAuth('login')}
             className="px-3 py-2 text-sm font-medium text-slate-200 hover:text-white transition-colors cursor-pointer rounded-lg hover:bg-white/5 whitespace-nowrap"
@@ -136,15 +129,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onOpenDashboard }) =
           </div>
 
           <div className="pt-4 border-t border-purple-500/20 flex flex-col gap-3">
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenDashboard();
-              }}
-              className="w-full py-2.5 text-sm font-bold text-center text-purple-200 bg-purple-950/80 rounded-xl border border-purple-500/30 flex items-center justify-center gap-2"
-            >
-              <span>📱 Abrir Dashboard (App)</span>
-            </button>
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
