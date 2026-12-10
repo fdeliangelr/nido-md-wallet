@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Navbar } from '../components/Navbar';
 import { Hero } from '../components/Hero';
 import { CoupleVsSoloSection } from '../components/CoupleVsSoloSection';
+import { PetsLandingSection } from '../components/PetsLandingSection';
 import { InteractiveSimulator } from '../components/InteractiveSimulator';
 import { MultiCurrencySection } from '../components/MultiCurrencySection';
 import { PwaInstallShowcase } from '../components/PwaInstallShowcase';
@@ -57,6 +58,7 @@ export default function LandingPage() {
           onExploreSimulator={handleScrollToSimulator}
         />
         <CoupleVsSoloSection onStartFree={() => handleOpenAuth('register')} />
+        <PetsLandingSection onStartFree={() => handleOpenAuth('register')} />
         <div id="simulator">
           <InteractiveSimulator />
         </div>
