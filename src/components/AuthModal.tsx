@@ -151,7 +151,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div 
         className="fixed inset-0 bg-black/80 backdrop-blur-md transition-opacity"
@@ -163,7 +163,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="relative w-full max-w-lg mx-auto max-h-[90dvh] overflow-y-auto overflow-x-hidden box-border no-scrollbar rounded-3xl bg-[#141129] border border-purple-500/30 p-6 sm:p-8 shadow-2xl z-10 text-white"
+        className="relative w-full max-w-md mx-auto my-auto max-h-[88dvh] overflow-y-auto overflow-x-hidden box-border no-scrollbar rounded-3xl bg-[#141129] border border-purple-500/30 p-6 sm:p-8 shadow-2xl z-10 text-white"
       >
         {/* Glow */}
         <div className="absolute top-0 right-0 w-48 h-48 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />

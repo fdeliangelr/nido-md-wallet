@@ -13,7 +13,7 @@ export const AuthPageClient: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative min-h-[100dvh] overflow-hidden bg-[#0b0a15] text-slate-100 flex items-center justify-center px-3 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]">
+    <div className="relative flex min-h-[100dvh] w-full items-center justify-center overflow-x-hidden overflow-y-auto bg-[#0b0a15] px-3 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] text-slate-100">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 h-[420px] w-[420px] rounded-full bg-purple-700/20 blur-[130px] pointer-events-none" />
       <div className="absolute bottom-0 right-0 h-[320px] w-[320px] rounded-full bg-indigo-700/15 blur-[120px] pointer-events-none" />
 

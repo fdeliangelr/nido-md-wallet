@@ -90,7 +90,7 @@ export const OnboardingCards: React.FC<OnboardingCardsProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[80] flex items-end justify-center p-3 sm:items-center sm:p-4"
+          className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-label="Guía rápida de bienvenida"
@@ -105,7 +105,7 @@ export const OnboardingCards: React.FC<OnboardingCardsProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-            className="relative z-10 flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[24rem] min-w-0 flex-col overflow-hidden rounded-3xl border border-purple-500/30 bg-[#141129] text-white shadow-2xl"
+            className="relative z-10 my-auto flex max-h-[88dvh] w-full max-w-md min-w-0 flex-col overflow-hidden rounded-3xl border border-purple-500/30 bg-[#141129] text-white shadow-2xl"
           >
             <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 pb-3 pt-4">
               <div className="flex min-w-0 items-center gap-2">

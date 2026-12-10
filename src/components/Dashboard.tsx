@@ -1731,9 +1731,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   return (
                     <div
                       key={tx.id}
-                      className="p-3.5 rounded-2xl bg-black/30 border border-white/5 flex items-center justify-between gap-3 min-w-0 hover:border-purple-500/30 transition-all"
+                      className="p-3.5 rounded-2xl bg-black/30 border border-white/5 min-w-0 hover:border-purple-500/30 transition-all"
                     >
-                      <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="flex items-start gap-3 min-w-0 sm:items-center">
                         <div className="w-10 h-10 shrink-0 rounded-xl bg-purple-900/30 border border-purple-500/20 flex items-center justify-center text-purple-300">
                           {tx.category === 'restaurante' ? (
                             <Utensils className="w-4 h-4" />
@@ -1745,34 +1745,45 @@ export const Dashboard: React.FC<DashboardProps> = ({
                             <ShoppingBag className="w-4 h-4" />
                           )}
                         </div>
-                        <div className="min-w-0">
+
+                        <div className="min-w-0 flex-1">
                           <p className="text-sm font-semibold text-white break-words">{tx.title}</p>
-                          <p className="text-xs text-slate-400">
+                          <p className="mt-0.5 text-[11px] sm:text-xs text-slate-400 break-words">
                             Pagó <strong className="text-purple-300">{tx.paidBy}</strong> · {tx.date}
                           </p>
-                          <p className="text-[11px] text-purple-300">
-                            Tu parte: {formatAmount(myPart)} · Parte de {coupleSettings.partner2.name}: {formatAmount(partnerPart)}
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                          <p className="text-sm font-black text-white tabular-nums whitespace-nowrap">
+                            {formatAmount(tx.amount)}
                           </p>
+                          <button
+                            onClick={() => requestDeleteTransaction(tx)}
+                            className="shrink-0 p-2 rounded-xl text-slate-500 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all cursor-pointer"
+                            title="Eliminar movimiento"
+                            aria-label={`Eliminar ${tx.title}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 shrink-0">
-                        <div className="text-right min-w-0">
-                          <p className="text-sm font-black text-white tabular-nums break-words">
-                            {formatAmount(tx.amount)}
-                          </p>
-                          <p className="text-[10px] text-purple-300 font-medium">
-                            Tu cuota: {formatAmount(myPart)}
-                          </p>
-                        </div>
-                        <button
-                          onClick={() => requestDeleteTransaction(tx)}
-                          className="p-2 rounded-xl text-slate-500 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all cursor-pointer"
-                          title="Eliminar movimiento"
-                          aria-label={`Eliminar ${tx.title}`}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                      <div className="mt-2.5 flex min-w-0 flex-col gap-1.5 sm:flex-row sm:flex-wrap">
+                        <span className="inline-flex min-w-0 max-w-full items-center justify-between gap-2 rounded-xl border border-purple-500/20 bg-purple-500/10 px-2.5 py-1.5 text-[11px] sm:w-auto sm:justify-start">
+                          <span className="shrink-0 text-slate-400">Tu cuota:</span>
+                          <strong className="shrink-0 whitespace-nowrap font-bold text-purple-100 tabular-nums">
+                            {formatAmount(myPart)}
+                          </strong>
+                        </span>
+
+                        <span className="inline-flex min-w-0 max-w-full items-center justify-between gap-2 rounded-xl border border-pink-500/20 bg-pink-500/10 px-2.5 py-1.5 text-[11px] sm:w-auto sm:justify-start">
+                          <span className="min-w-0 break-words text-slate-400">
+                            Parte de {coupleSettings.partner2.name}:
+                          </span>
+                          <strong className="shrink-0 whitespace-nowrap font-bold text-pink-200 tabular-nums">
+                            {formatAmount(partnerPart)}
+                          </strong>
+                        </span>
                       </div>
                     </div>
                   );
@@ -2497,7 +2508,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* MODAL: REGISTRAR NUEVO GASTO */}
       <AnimatePresence>
         {showAddModal && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
             <div
               className="fixed inset-0 bg-black/80 backdrop-blur-md"
               onClick={() => setShowAddModal(false)}
@@ -2507,7 +2518,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-lg mx-auto max-h-[90dvh] overflow-y-auto box-border no-scrollbar bg-[#161230] border border-purple-500/30 rounded-3xl p-6 sm:p-7 shadow-2xl z-10 text-white"
+              className="relative w-full max-w-lg mx-auto my-auto max-h-[88dvh] overflow-y-auto box-border no-scrollbar bg-[#161230] border border-purple-500/30 rounded-3xl p-6 sm:p-7 shadow-2xl z-10 text-white"
             >
               <button
                 onClick={() => setShowAddModal(false)}
@@ -2739,7 +2750,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* MODAL: ELIMINAR MOVIMIENTO */}
       <AnimatePresence>
         {transactionToDelete && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
             <div
               className="fixed inset-0 bg-black/80 backdrop-blur-md"
               onClick={closeDeleteModal}
@@ -2749,7 +2760,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-lg mx-auto max-h-[90dvh] overflow-y-auto box-border no-scrollbar bg-[#161230] border border-red-500/30 rounded-3xl p-6 sm:p-7 shadow-2xl z-10 text-white"
+              className="relative w-full max-w-lg mx-auto my-auto max-h-[88dvh] overflow-y-auto box-border no-scrollbar bg-[#161230] border border-red-500/30 rounded-3xl p-6 sm:p-7 shadow-2xl z-10 text-white"
             >
               <button
                 onClick={closeDeleteModal}
@@ -2840,7 +2851,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* MODAL: LIQUIDAR CUENTAS */}
       <AnimatePresence>
         {showSettleModal && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
             <div
               className="fixed inset-0 bg-black/80 backdrop-blur-md"
               onClick={() => setShowSettleModal(false)}
@@ -2850,7 +2861,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-lg mx-auto max-h-[90dvh] overflow-y-auto box-border bg-[#161230] border border-purple-500/30 rounded-3xl p-6 text-center z-10 text-white"
+              className="relative w-full max-w-lg mx-auto my-auto max-h-[88dvh] overflow-y-auto box-border bg-[#161230] border border-purple-500/30 rounded-3xl p-6 text-center z-10 text-white"
             >
               <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 mx-auto mb-4 flex items-center justify-center text-2xl shadow-lg">
                 🤝
@@ -3025,7 +3036,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* MODAL: INSTRUCCIONES INSTALACIÓN iOS / PWA */}
       <AnimatePresence>
         {showIOSInstallGuide && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
             <div
               className="fixed inset-0 bg-black/80 backdrop-blur-md"
               onClick={() => setShowIOSInstallGuide(false)}
@@ -3035,7 +3046,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-lg mx-auto max-h-[90dvh] overflow-y-auto box-border no-scrollbar bg-[#161230] border border-purple-500/30 rounded-3xl p-6 z-10 text-white"
+              className="relative w-full max-w-lg mx-auto my-auto max-h-[88dvh] overflow-y-auto box-border no-scrollbar bg-[#161230] border border-purple-500/30 rounded-3xl p-6 z-10 text-white"
             >
               <div className="flex items-center gap-3 mb-4">
                 <Smartphone className="w-8 h-8 text-purple-400" />
