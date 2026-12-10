@@ -38,7 +38,8 @@ import {
   Bell,
   Copy,
   Banknote,
-  Send
+  Send,
+  HelpCircle
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -56,6 +57,14 @@ import { CoupleConfigModal } from './CoupleConfigModal';
 import { PetConfigModal } from '../components/PetConfigModal';
 import { IncomeSplitCalculator } from './IncomeSplitCalculator';
 import { PairingModal } from './PairingModal';
+import { OnboardingCards } from './OnboardingCards';
+import { isStandaloneDisplay } from '../lib/pwa';
+import {
+  clearPendingOnboarding,
+  hasCompletedOnboarding,
+  hasPendingOnboarding,
+  markOnboardingCompleted,
+} from '../lib/onboarding';
 
 interface DashboardProps {
   onLogout: () => void;
@@ -230,11 +239,32 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const router = useRouter();
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSInstallGuide, setShowIOSInstallGuide] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
+
+  // The welcome cards only appear automatically after a successful login that
+  // happened inside the installed PWA (standalone), and only if this user has
+  // not completed them yet on this device.
+  useEffect(() => {
+    if (!isMounted || !currentUserId) return;
+    if (!hasPendingOnboarding()) return;
+
+    const shouldShow =
+      isStandaloneDisplay() && !hasCompletedOnboarding(currentUserId);
+
+    clearPendingOnboarding();
+
+    if (shouldShow) setShowOnboarding(true);
+  }, [isMounted, currentUserId]);
+
+  const finishOnboarding = useCallback(() => {
+    markOnboardingCompleted(currentUserId);
+    setShowOnboarding(false);
+  }, [currentUserId]);
 
   // Active Main Tab
   const [activeTab, setActiveTab] = useState<'pareja' | 'personal' | 'mascotas' | 'analiticas' | 'viajes'>('pareja');
@@ -1192,7 +1222,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   }
 
   return (
-    <div className="min-h-screen bg-[#090814] text-slate-100 flex flex-col font-sans select-none pb-20 md:pb-8">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#090814] text-slate-100 flex flex-col font-sans select-none pb-20 md:pb-8">
       
       {/* Top Native Bar */}
       <header className="sticky top-0 z-40 bg-[#0f0d24]/90 backdrop-blur-xl border-b border-purple-500/15 pt-[env(safe-area-inset-top)]">
@@ -1285,6 +1315,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
             )}
 
             <button
+              onClick={() => setShowOnboarding(true)}
+              title="Abrir guía rápida"
+              aria-label="Abrir guía rápida"
+              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-xs font-medium transition-all cursor-pointer border border-white/5"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-purple-300" />
+              <span className="hidden md:inline">Guía</span>
+            </button>
+
+            <button
               onClick={onLogout}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-xs font-medium transition-all cursor-pointer border border-white/5"
             >
@@ -1297,11 +1337,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </header>
 
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full flex-1">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full min-w-0 flex-1 overflow-x-hidden">
         
         {/* Navigation Tabs */}
         <div className="flex flex-col gap-3 pb-3 mb-6 border-b border-purple-500/15 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex w-max min-w-full items-center gap-1.5 overflow-x-auto no-scrollbar p-1 bg-[#130f28] border border-white/10 rounded-2xl sm:w-auto sm:min-w-0">
+          <div className="flex w-full max-w-full min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar p-1 bg-[#130f28] border border-white/10 rounded-2xl sm:w-auto sm:min-w-0">
             <button
               onClick={() => setActiveTab('pareja')}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -1475,13 +1515,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
               
-              <div className="lg:col-span-7 bg-[#14102c] border border-purple-500/25 rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden flex flex-col justify-between">
+              <div className="lg:col-span-7 min-w-0 bg-[#14102c] border border-purple-500/25 rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden flex flex-col justify-between">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
 
                 <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="flex -space-x-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex -space-x-2.5 shrink-0">
                         <div className={`w-10 h-10 rounded-full bg-gradient-to-tr ${coupleSettings.partner1.colorTheme} border-2 border-[#14102c] flex items-center justify-center font-bold text-xs text-white shadow-md`}>
                           {coupleSettings.partner1.avatarType === 'emoji' ? coupleSettings.partner1.avatarEmoji : (coupleSettings.partner1.name.charAt(0).toUpperCase() || 'P1')}
                         </div>
@@ -1489,11 +1529,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
                           {coupleSettings.partner2.avatarType === 'emoji' ? coupleSettings.partner2.avatarEmoji : (coupleSettings.partner2.name.charAt(0).toUpperCase() || 'P2')}
                         </div>
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h2 className="text-base font-bold text-white font-display flex items-center gap-1.5">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-base font-bold text-white font-display flex items-center gap-1.5 min-w-0 break-words">
                             <span>{coupleSettings.pairName || `${coupleSettings.partner1.name} & ${coupleSettings.partner2.name}`}</span>
-                            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                            <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                           </h2>
                           <button
                             onClick={() => setShowCoupleModal(true)}
@@ -1538,24 +1578,24 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-black/40 border border-white/5 mb-4">
+                  <div className="p-4 rounded-2xl bg-black/40 border border-white/5 mb-4 min-w-0">
                     <span className="text-xs text-slate-400 block mb-1">Gasto total acumulado este mes</span>
-                    <div className="flex items-baseline justify-between">
-                      <span className="text-3xl sm:text-4xl font-black font-display text-white tabular-nums">
+                    <div className="flex items-baseline justify-between gap-2 min-w-0">
+                      <span className="text-2xl sm:text-4xl font-black font-display text-white tabular-nums min-w-0 break-words">
                         {formatAmount(sharedTotal)}
                       </span>
-                      <span className="text-xs text-purple-300 font-medium">
+                      <span className="text-xs text-purple-300 font-medium shrink-0">
                         {sharedTransactions.length} gastos compartidos
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-purple-950/40 border border-purple-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-purple-600/30 border border-purple-400/30 flex items-center justify-center text-purple-200">
+                  <div className="p-4 rounded-2xl bg-purple-950/40 border border-purple-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 shrink-0 rounded-xl bg-purple-600/30 border border-purple-400/30 flex items-center justify-center text-purple-200">
                         <Split className="w-5 h-5" />
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <span className="text-[11px] text-slate-400 block">Balance Neto de Cuentas</span>
                         {sharedTransactions.length === 0 ? (
                           <p className="text-base font-bold text-slate-300">Todavía no hay gastos compartidos.</p>
@@ -1604,7 +1644,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
 
               {/* Side: Income Split Calculator + Dynamic Pets List */}
-              <div className="lg:col-span-5 space-y-4 flex flex-col">
+              <div className="lg:col-span-5 min-w-0 space-y-4 flex flex-col">
 
                 {/* Calculadora de Aporte Justo por Ingresos */}
                 <IncomeSplitCalculator
@@ -1691,10 +1731,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   return (
                     <div
                       key={tx.id}
-                      className="p-3.5 rounded-2xl bg-black/30 border border-white/5 flex items-center justify-between hover:border-purple-500/30 transition-all"
+                      className="p-3.5 rounded-2xl bg-black/30 border border-white/5 flex items-center justify-between gap-3 min-w-0 hover:border-purple-500/30 transition-all"
                     >
-                      <div className="flex items-center gap-3.5">
-                        <div className="w-10 h-10 rounded-xl bg-purple-900/30 border border-purple-500/20 flex items-center justify-center text-purple-300">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-10 h-10 shrink-0 rounded-xl bg-purple-900/30 border border-purple-500/20 flex items-center justify-center text-purple-300">
                           {tx.category === 'restaurante' ? (
                             <Utensils className="w-4 h-4" />
                           ) : tx.category === 'hogar' ? (
@@ -1705,8 +1745,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
                             <ShoppingBag className="w-4 h-4" />
                           )}
                         </div>
-                        <div>
-                          <p className="text-sm font-semibold text-white">{tx.title}</p>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-white break-words">{tx.title}</p>
                           <p className="text-xs text-slate-400">
                             Pagó <strong className="text-purple-300">{tx.paidBy}</strong> · {tx.date}
                           </p>
@@ -1716,9 +1756,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3">
-                        <div className="text-right">
-                          <p className="text-sm font-black text-white tabular-nums">
+                      <div className="flex items-center gap-3 shrink-0">
+                        <div className="text-right min-w-0">
+                          <p className="text-sm font-black text-white tabular-nums break-words">
                             {formatAmount(tx.amount)}
                           </p>
                           <p className="text-[10px] text-purple-300 font-medium">
@@ -1752,7 +1792,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               
-              <div className="lg:col-span-6 bg-[#14102c] border border-purple-500/25 rounded-3xl p-6 sm:p-7 shadow-2xl">
+              <div className="lg:col-span-6 min-w-0 bg-[#14102c] border border-purple-500/25 rounded-3xl p-6 sm:p-7 shadow-2xl">
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-xs text-slate-400 font-semibold">Mi Billetera Personal</span>
                   <span
@@ -1802,7 +1842,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </form>
 
                 <p className="text-[11px] text-slate-400 mb-0.5">Disponible después de todos tus gastos</p>
-                <div className={`text-3xl font-black font-display mb-1 tabular-nums ${personalAvailable < 0 ? 'text-red-300' : 'text-white'}`}>
+                <div className={`text-2xl sm:text-3xl font-black font-display mb-1 tabular-nums min-w-0 break-words ${personalAvailable < 0 ? 'text-red-300' : 'text-white'}`}>
                   {formatAmount(personalAvailable)}{' '}
                   <span className="text-sm font-normal text-slate-400">de {formatAmount(personalIncome)}</span>
                 </div>
@@ -1872,7 +1912,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </div>
               </div>
 
-              <div className="lg:col-span-6 bg-[#14102c] border border-purple-500/25 rounded-3xl p-6 sm:p-7 shadow-2xl flex flex-col justify-between">
+              <div className="lg:col-span-6 min-w-0 bg-[#14102c] border border-purple-500/25 rounded-3xl p-6 sm:p-7 shadow-2xl flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-2 text-amber-400 text-xs font-bold mb-3">
                     <Sparkles className="w-4 h-4" />
@@ -1917,18 +1957,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-xl bg-black/30 border border-white/5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 min-w-0">
+                <div className="min-w-0 p-3.5 rounded-xl bg-black/30 border border-white/5">
                   <p className="text-[11px] text-slate-400">Total compartido</p>
-                  <p className="text-lg font-extrabold text-white tabular-nums">{formatAmount(sharedTotal)}</p>
+                  <p className="text-lg font-extrabold text-white tabular-nums break-words">{formatAmount(sharedTotal)}</p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-pink-950/20 border border-pink-500/20">
+                <div className="min-w-0 p-3.5 rounded-xl bg-pink-950/20 border border-pink-500/20">
                   <p className="text-[11px] text-slate-400">Tu parte ({(myOverallSharedShare * 100).toFixed(1)}%)</p>
-                  <p className="text-lg font-extrabold text-pink-300 tabular-nums">{formatAmount(mySharedTotal)}</p>
+                  <p className="text-lg font-extrabold text-pink-300 tabular-nums break-words">{formatAmount(mySharedTotal)}</p>
                 </div>
-                <div className="p-3.5 rounded-xl bg-indigo-950/20 border border-indigo-500/20">
+                <div className="min-w-0 p-3.5 rounded-xl bg-indigo-950/20 border border-indigo-500/20">
                   <p className="text-[11px] text-slate-400">Parte de {coupleSettings.partner2.name} ({(partnerOverallSharedShare * 100).toFixed(1)}%)</p>
-                  <p className="text-lg font-extrabold text-blue-300 tabular-nums">{formatAmount(partnerSharedTotal)}</p>
+                  <p className="text-lg font-extrabold text-blue-300 tabular-nums break-words">{formatAmount(partnerSharedTotal)}</p>
                 </div>
               </div>
 
@@ -2435,7 +2475,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </main>
 
       {/* Floating Action Button for Mobile */}
-      <div className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-6 md:hidden z-30">
+      <div className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-6 md:hidden z-30 flex flex-col items-center gap-3">
+        <button
+          onClick={() => setShowOnboarding(true)}
+          className="w-11 h-11 rounded-full bg-[#141129]/95 border border-purple-500/35 flex items-center justify-center text-purple-200 shadow-xl shadow-black/40 backdrop-blur-md cursor-pointer active:scale-95"
+          aria-label="Abrir guía rápida"
+          title="Abrir guía rápida"
+        >
+          <HelpCircle className="w-5 h-5" />
+        </button>
+
         <button
           onClick={() => setShowAddModal(true)}
           className="w-14 h-14 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-2xl shadow-purple-600/50 cursor-pointer active:scale-95"
@@ -2448,7 +2497,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* MODAL: REGISTRAR NUEVO GASTO */}
       <AnimatePresence>
         {showAddModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
             <div
               className="fixed inset-0 bg-black/80 backdrop-blur-md"
               onClick={() => setShowAddModal(false)}
@@ -2458,7 +2507,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-md max-h-[92vh] overflow-y-auto no-scrollbar bg-[#161230] border border-purple-500/30 rounded-3xl p-6 sm:p-7 shadow-2xl z-10 text-white"
+              className="relative w-full max-w-lg mx-auto max-h-[90dvh] overflow-y-auto box-border no-scrollbar bg-[#161230] border border-purple-500/30 rounded-3xl p-6 sm:p-7 shadow-2xl z-10 text-white"
             >
               <button
                 onClick={() => setShowAddModal(false)}
@@ -2690,7 +2739,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* MODAL: ELIMINAR MOVIMIENTO */}
       <AnimatePresence>
         {transactionToDelete && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
             <div
               className="fixed inset-0 bg-black/80 backdrop-blur-md"
               onClick={closeDeleteModal}
@@ -2700,7 +2749,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-md max-h-[92vh] overflow-y-auto no-scrollbar bg-[#161230] border border-red-500/30 rounded-3xl p-6 sm:p-7 shadow-2xl z-10 text-white"
+              className="relative w-full max-w-lg mx-auto max-h-[90dvh] overflow-y-auto box-border no-scrollbar bg-[#161230] border border-red-500/30 rounded-3xl p-6 sm:p-7 shadow-2xl z-10 text-white"
             >
               <button
                 onClick={closeDeleteModal}
@@ -2791,7 +2840,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* MODAL: LIQUIDAR CUENTAS */}
       <AnimatePresence>
         {showSettleModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
             <div
               className="fixed inset-0 bg-black/80 backdrop-blur-md"
               onClick={() => setShowSettleModal(false)}
@@ -2801,7 +2850,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-sm max-h-[90vh] overflow-y-auto bg-[#161230] border border-purple-500/30 rounded-3xl p-6 text-center z-10 text-white"
+              className="relative w-full max-w-lg mx-auto max-h-[90dvh] overflow-y-auto box-border bg-[#161230] border border-purple-500/30 rounded-3xl p-6 text-center z-10 text-white"
             >
               <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 mx-auto mb-4 flex items-center justify-center text-2xl shadow-lg">
                 🤝
@@ -2976,7 +3025,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* MODAL: INSTRUCCIONES INSTALACIÓN iOS / PWA */}
       <AnimatePresence>
         {showIOSInstallGuide && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
             <div
               className="fixed inset-0 bg-black/80 backdrop-blur-md"
               onClick={() => setShowIOSInstallGuide(false)}
@@ -2986,7 +3035,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-sm max-h-[92vh] overflow-y-auto no-scrollbar bg-[#161230] border border-purple-500/30 rounded-3xl p-6 z-10 text-white"
+              className="relative w-full max-w-lg mx-auto max-h-[90dvh] overflow-y-auto box-border no-scrollbar bg-[#161230] border border-purple-500/30 rounded-3xl p-6 z-10 text-white"
             >
               <div className="flex items-center gap-3 mb-4">
                 <Smartphone className="w-8 h-8 text-purple-400" />
@@ -3105,6 +3154,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
           />
         )}
       </AnimatePresence>
+
+      {/* MODAL: BIENVENIDA / ONBOARDING CARDS (PWA) */}
+      <OnboardingCards
+        isOpen={showOnboarding}
+        userName={currentUserName}
+        onComplete={finishOnboarding}
+        onSkip={finishOnboarding}
+        onClose={() => setShowOnboarding(false)}
+      />
 
     </div>
   );

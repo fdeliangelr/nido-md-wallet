@@ -558,7 +558,7 @@ export const PairingModal: React.FC<PairingModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
       <div
         className="fixed inset-0 bg-black/80 backdrop-blur-md"
         onClick={onClose}
@@ -567,7 +567,7 @@ export const PairingModal: React.FC<PairingModalProps> = ({
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="relative w-full max-w-lg rounded-3xl bg-[#15122e] border border-purple-500/30 p-6 sm:p-7 shadow-2xl z-10 text-white max-h-[92vh] overflow-y-auto no-scrollbar"
+        className="relative w-full max-w-lg mx-auto max-h-[90dvh] overflow-y-auto box-border rounded-3xl bg-[#15122e] border border-purple-500/30 p-6 sm:p-7 shadow-2xl z-10 text-white no-scrollbar"
       >
         <div className="absolute top-0 right-0 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
 

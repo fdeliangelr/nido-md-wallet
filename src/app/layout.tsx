@@ -38,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className="scroll-smooth dark">
+    <html lang="es" className="scroll-smooth dark w-full max-w-full overflow-x-hidden">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -47,7 +47,7 @@ export default function RootLayout({
           rel="stylesheet" 
         />
       </head>
-      <body className="bg-[#0b0a15] text-slate-100 antialiased selection:bg-purple-600 selection:text-white overflow-x-hidden font-sans min-h-screen">
+      <body className="bg-[#0b0a15] text-slate-100 antialiased selection:bg-purple-600 selection:text-white w-full max-w-full overflow-x-hidden font-sans min-h-screen">
         {children}
         <ServiceWorkerRegister />
       </body>

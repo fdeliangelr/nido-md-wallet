@@ -160,13 +160,13 @@ export const IncomeSplitCalculator: React.FC<IncomeSplitCalculatorProps> = ({
       )}
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
           <div
             className="fixed inset-0 bg-black/80 backdrop-blur-md"
             onClick={() => setIsModalOpen(false)}
           />
 
-          <div className="relative w-full max-w-md rounded-3xl bg-[#15122e] border border-purple-500/30 p-6 sm:p-7 shadow-2xl z-10 text-white max-h-[92vh] overflow-y-auto no-scrollbar">
+          <div className="relative w-full max-w-lg mx-auto max-h-[90dvh] overflow-y-auto box-border rounded-3xl bg-[#15122e] border border-purple-500/30 p-6 sm:p-7 shadow-2xl z-10 text-white no-scrollbar">
             <div className="absolute top-0 right-0 w-56 h-56 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
 
             <button

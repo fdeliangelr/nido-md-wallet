@@ -46,7 +46,7 @@ export default async function DashboardPageRoute() {
   }
 
   return (
-    <main className="min-h-screen bg-[#0b0a15] text-slate-100">
+    <main className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#0b0a15] text-slate-100">
       <DashboardClient
         currentUserId={String(user.id)}
         currentUserName={user.name}

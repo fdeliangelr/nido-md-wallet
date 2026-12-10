@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Wallet, Heart, ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { isStandaloneDisplay } from '../lib/pwa';
+import { markOnboardingPending } from '../lib/onboarding';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -33,6 +35,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setLoading(false);
     setErrorMessage('');
   }, [initialMode, isOpen]);
+
+  // Only queue the welcome onboarding when the login happens inside the
+  // installed PWA (standalone), never in a normal browser tab.
+  React.useEffect(() => {
+    if (!submitted) return;
+    if (isStandaloneDisplay()) markOnboardingPending();
+  }, [submitted]);
 
   // Redirect automatically shortly after a successful login/register
   React.useEffect(() => {
@@ -142,7 +151,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
       {/* Backdrop */}
       <div 
         className="fixed inset-0 bg-black/80 backdrop-blur-md transition-opacity"
@@ -154,7 +163,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="relative w-full max-w-md max-h-[92vh] overflow-y-auto overflow-x-hidden no-scrollbar rounded-3xl bg-[#141129] border border-purple-500/30 p-6 sm:p-8 shadow-2xl z-10 text-white"
+        className="relative w-full max-w-lg mx-auto max-h-[90dvh] overflow-y-auto overflow-x-hidden box-border no-scrollbar rounded-3xl bg-[#141129] border border-purple-500/30 p-6 sm:p-8 shadow-2xl z-10 text-white"
       >
         {/* Glow */}
         <div className="absolute top-0 right-0 w-48 h-48 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />

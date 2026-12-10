@@ -189,7 +189,7 @@ export const PetConfigModal: React.FC<PetConfigModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
       {/* Backdrop */}
       <motion.div
         initial={{ opacity: 0 }}
@@ -204,7 +204,7 @@ export const PetConfigModal: React.FC<PetConfigModalProps> = ({
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="relative w-full max-w-xl bg-[#130f28] border border-pink-500/30 rounded-3xl p-5 sm:p-7 shadow-2xl shadow-pink-950/50 z-10 max-h-[92vh] overflow-y-auto text-white"
+        className="relative w-full max-w-lg mx-auto max-h-[90dvh] overflow-y-auto box-border bg-[#130f28] border border-pink-500/30 rounded-3xl p-5 sm:p-7 shadow-2xl shadow-pink-950/50 z-10 text-white"
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
